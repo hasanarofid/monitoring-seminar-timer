@@ -32,6 +32,49 @@
   font-family: inherit;
 }
 
+/* Sembunyikan spinner default browser pada input number */
+.form-group input[type="number"]::-webkit-outer-spin-button,
+.form-group input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.form-group input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.preset-durasi-container {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.25rem;
+}
+
+.btn-preset-durasi {
+  background: #f0f2f5;
+  border: 1px solid #dcdfe6;
+  border-radius: 8px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #555;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-preset-durasi:hover {
+  background: #e4e7ed;
+  border-color: #c0c4cc;
+}
+
+.btn-preset-durasi.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border-color: transparent;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+}
+
 .form-group input:focus,
 .form-group textarea:focus {
   outline: none;

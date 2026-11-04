@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import './SeminarForm.css';
 
+const PRESET_DURASI = [15, 30, 45, 60, 90, 120];
+
 const SeminarForm = ({ seminar, onSubmit, onCancel }) => {
   const [formData, setFormData] = useState({
     tanggal: '',
@@ -11,7 +13,7 @@ const SeminarForm = ({ seminar, onSubmit, onCancel }) => {
 
   useEffect(() => {
     if (seminar) {
-      const tanggal = new Date(seminar.tanggal).toISOString().split('T')[0];
+      const tanggal = seminar.tanggal ? String(seminar.tanggal).split('T')[0].split(' ')[0] : '';
       setFormData({
         tanggal,
         pengisi: seminar.pengisi || '',
@@ -26,6 +28,13 @@ const SeminarForm = ({ seminar, onSubmit, onCancel }) => {
       ...formData,
       [e.target.name]: e.target.value,
     });
+  };
+
+  const handlePresetDurasi = (menit) => {
+    setFormData((prev) => ({
+      ...prev,
+      durasi: menit,
+    }));
   };
 
   const handleSubmit = (e) => {
@@ -81,12 +90,25 @@ const SeminarForm = ({ seminar, onSubmit, onCancel }) => {
 
       <div className="form-group">
         <label htmlFor="durasi">Durasi (menit) *</label>
+        <div className="preset-durasi-container">
+          {PRESET_DURASI.map((menit) => (
+            <button
+              key={menit}
+              type="button"
+              className={`btn-preset-durasi ${Number(formData.durasi) === menit ? 'active' : ''}`}
+              onClick={() => handlePresetDurasi(menit)}
+            >
+              {menit}m
+            </button>
+          ))}
+        </div>
         <input
           type="number"
           id="durasi"
           name="durasi"
           value={formData.durasi}
           onChange={handleChange}
+          onWheel={(e) => e.target.blur()}
           placeholder="60"
           min="1"
           required
