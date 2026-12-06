@@ -6,6 +6,9 @@
 
 require_once __DIR__ . '/config.php';
 
+// Sinkronkan timezone PHP ke UTC
+date_default_timezone_set('UTC');
+
 // Ambil method dan path
 $method = $_SERVER['REQUEST_METHOD'];
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
@@ -18,6 +21,7 @@ $pathParts = $path ? explode('/', $path) : [];
 // Route handling
 try {
     $conn = getDBConnection();
+    $conn->query("SET time_zone = '+00:00'");
     
     // GET /api/seminars
     if ($method === 'GET' && $pathParts[0] === 'seminars' && !isset($pathParts[1])) {
