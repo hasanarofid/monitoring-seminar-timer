@@ -117,36 +117,10 @@ const Monitoring = () => {
           return prevSeminar; // Tidak ada perubahan, return previous
         });
         
-        // Hitung waktu yang sudah berjalan
-        if (activeSeminar.waktu_mulai && activeSeminar.status === 'play') {
-          // Parse waktu_mulai dengan benar (handle format MySQL TIMESTAMP)
-          let waktuMulai;
-          if (typeof activeSeminar.waktu_mulai === 'string') {
-            // Format: "YYYY-MM-DD HH:MM:SS" atau ISO format
-            waktuMulai = new Date(activeSeminar.waktu_mulai.replace(' ', 'T') + 'Z');
-            // Jika parse gagal, coba tanpa Z
-            if (isNaN(waktuMulai.getTime())) {
-              waktuMulai = new Date(activeSeminar.waktu_mulai);
-            }
-          } else {
-            waktuMulai = new Date(activeSeminar.waktu_mulai);
-          }
-          
-          const sekarang = new Date();
-          const selisihDetik = Math.floor((sekarang - waktuMulai) / 1000);
-          
-          // Pastikan selisihDetik tidak negatif atau terlalu besar
-          if (selisihDetik < 0) {
-            setElapsedTime(newWaktuBerjalan);
-          } else {
-            const totalElapsed = newWaktuBerjalan + selisihDetik;
-            setElapsedTime(totalElapsed);
-          }
-          setIsRunning(true);
-        } else {
-          setElapsedTime(newWaktuBerjalan);
-          setIsRunning(false);
-        }
+        // Server (/api/seminars/active) sudah menghitung waktu_berjalan real-time
+        const safeWaktuBerjalan = Math.max(0, newWaktuBerjalan);
+        setElapsedTime(safeWaktuBerjalan);
+        setIsRunning(activeSeminar.status === 'play');
       } else {
         // Hanya update jika sebelumnya ada seminar
         setSeminar(prevSeminar => {

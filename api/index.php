@@ -41,14 +41,16 @@ try {
             $seminar = $result->fetch_assoc();
             
             // Hitung waktu_berjalan real-time jika status play
+            $baseWaktuBerjalan = max(0, (int)$seminar['waktu_berjalan']);
             if ($seminar['status'] === 'play' && $seminar['waktu_mulai']) {
                 $waktuMulai = strtotime($seminar['waktu_mulai']);
                 $sekarang = time();
-                $selisihDetik = $sekarang - $waktuMulai;
+                $selisihDetik = max(0, $sekarang - $waktuMulai);
                 
                 // Update waktu_berjalan dengan perhitungan real-time
-                $waktuBerjalan = (int)$seminar['waktu_berjalan'] + $selisihDetik;
-                $seminar['waktu_berjalan'] = $waktuBerjalan;
+                $seminar['waktu_berjalan'] = $baseWaktuBerjalan + $selisihDetik;
+            } else {
+                $seminar['waktu_berjalan'] = $baseWaktuBerjalan;
             }
             
             // Pastikan waktu_berjalan adalah integer
@@ -132,7 +134,7 @@ try {
                 $waktuBerjalan = 0;
                 if ($getResult->num_rows > 0) {
                     $seminar = $getResult->fetch_assoc();
-                    $waktuBerjalan = (int)$seminar['waktu_berjalan']; // Ambil waktu_berjalan yang sudah ada
+                    $waktuBerjalan = max(0, (int)$seminar['waktu_berjalan']); // Ambil waktu_berjalan yang sudah ada
                 }
                 
                 // Update status menjadi play, set waktu_mulai baru, tapi TIDAK reset waktu_berjalan
@@ -155,13 +157,14 @@ try {
                 $waktuBerjalan = 0;
                 if ($getResult->num_rows > 0) {
                     $seminar = $getResult->fetch_assoc();
+                    $baseWaktuBerjalan = max(0, (int)$seminar['waktu_berjalan']);
                     if ($seminar['status'] === 'play' && $seminar['waktu_mulai']) {
                         $waktuMulai = strtotime($seminar['waktu_mulai']);
                         $sekarang = time();
-                        $selisihDetik = $sekarang - $waktuMulai;
-                        $waktuBerjalan = (int)$seminar['waktu_berjalan'] + $selisihDetik;
+                        $selisihDetik = max(0, $sekarang - $waktuMulai);
+                        $waktuBerjalan = $baseWaktuBerjalan + $selisihDetik;
                     } else {
-                        $waktuBerjalan = (int)$seminar['waktu_berjalan'];
+                        $waktuBerjalan = $baseWaktuBerjalan;
                     }
                 }
                 
@@ -226,7 +229,7 @@ try {
                     $waktuBerjalanLanjut = 0;
                     if ($getWaktuResult->num_rows > 0) {
                         $seminarWaktu = $getWaktuResult->fetch_assoc();
-                        $waktuBerjalanLanjut = (int)$seminarWaktu['waktu_berjalan'];
+                        $waktuBerjalanLanjut = max(0, (int)$seminarWaktu['waktu_berjalan']);
                     }
                     
                     $updates[] = "waktu_mulai = CURRENT_TIMESTAMP";
