@@ -1,12 +1,8 @@
 <?php
-
 /**
  * Konfigurasi Database dan CORS
  * File ini berisi konfigurasi koneksi database MySQL
  */
-
-// Set default timezone ke UTC agar sinkron dengan MySQL
-date_default_timezone_set('UTC');
 
 // Enable CORS untuk semua origin
 header('Access-Control-Allow-Origin: *');
@@ -32,42 +28,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 // DB_NAME: solz1468_monitoring (nama database Anda)
 
 define('DB_HOST', 'localhost');        // Biasanya 'localhost'
-define('DB_USER', 'synbarra_user');             // GANTI dengan username database Anda
-define('DB_PASSWORD', 'DemiAllah@1');             // GANTI dengan password database Anda
-define('DB_NAME', 'db_monitoring'); // GANTI dengan nama database Anda
+define('DB_USER', 'root');             // GANTI dengan username database Anda
+define('DB_PASSWORD', '');             // GANTI dengan password database Anda
+define('DB_NAME', 'monitoring_seminar'); // GANTI dengan nama database Anda
 
 // Koneksi Database
-function getDBConnection()
-{
+function getDBConnection() {
     static $conn = null;
-
+    
     if ($conn === null) {
         try {
             $conn = new mysqli(DB_HOST, DB_USER, DB_PASSWORD, DB_NAME);
-
+            
             if ($conn->connect_error) {
                 throw new Exception('Database connection failed: ' . $conn->connect_error);
             }
-
-            // Set charset ke utf8mb4 dan timezone session ke UTC
+            
+            // Set charset ke utf8mb4
             $conn->set_charset('utf8mb4');
-            $conn->query("SET time_zone = '+00:00'");
-
+            
             // Buat tabel jika belum ada
             createTableIfNotExists($conn);
+            
         } catch (Exception $e) {
             http_response_code(500);
             echo json_encode(['error' => $e->getMessage()]);
             exit();
         }
     }
-
+    
     return $conn;
 }
 
 // Buat tabel jika belum ada
-function createTableIfNotExists($conn)
-{
+function createTableIfNotExists($conn) {
     $createTableQuery = "
         CREATE TABLE IF NOT EXISTS seminars (
             id INT AUTO_INCREMENT PRIMARY KEY,
@@ -84,20 +78,19 @@ function createTableIfNotExists($conn)
             INDEX idx_tanggal (tanggal)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     ";
-
+    
     $conn->query($createTableQuery);
 }
 
 // Helper function untuk response JSON
-function jsonResponse($data, $statusCode = 200)
-{
+function jsonResponse($data, $statusCode = 200) {
     http_response_code($statusCode);
     echo json_encode($data, JSON_UNESCAPED_UNICODE);
     exit();
 }
 
 // Helper function untuk error response
-function errorResponse($message, $statusCode = 500)
-{
+function errorResponse($message, $statusCode = 500) {
     jsonResponse(['error' => $message], $statusCode);
 }
+
